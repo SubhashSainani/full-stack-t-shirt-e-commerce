@@ -8,6 +8,8 @@ export const notFoundHandler = (req: Request, _res: Response, next: NextFunction
 };
 
 export const errorHandler = (error: Error, _req: Request, res: Response, _next: NextFunction) => {
+  void _next;
+
   if (error instanceof ZodError) {
     return res.status(422).json({
       message: 'Validation failed',
@@ -31,4 +33,3 @@ export const errorHandler = (error: Error, _req: Request, res: Response, _next: 
     stack: isProduction ? undefined : error.stack
   });
 };
-
