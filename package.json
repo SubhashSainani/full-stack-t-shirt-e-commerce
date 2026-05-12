@@ -1,0 +1,21 @@
+{
+  "name": "full-stack-t-shirt-e-commerce",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Full-stack B2C custom t-shirt e-commerce platform",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "docker compose up --build",
+    "lint": "npm run lint --workspace server && npm run lint --workspace client",
+    "format": "npm run format --workspace server && npm run format --workspace client",
+    "test": "npm test --workspace server",
+    "build": "npm run build --workspace server && npm run build --workspace client"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+

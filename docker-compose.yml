@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tshirt_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tshirt_password}
+      POSTGRES_DB: ${POSTGRES_DB:-tshirt_store}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tshirt_admin} -d ${POSTGRES_DB:-tshirt_store}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./server
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tshirt_admin}:${POSTGRES_PASSWORD:-tshirt_password}@postgres:5432/${POSTGRES_DB:-tshirt_store}?schema=public
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && npm run seed && npm run dev"
+
+  client:
+    build:
+      context: ./client
+    env_file:
+      - .env
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  postgres_data:
+
